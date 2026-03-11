@@ -1,0 +1,45 @@
+class Node:
+    def __init__(self, key):
+        self.key = key
+        self.left = None
+        self.right = None
+        self.height = 1
+
+class AVLTree:
+    def height(self, root):
+        return 0 if not root else root.height
+    def balance(self, root):
+        return self.height(root.left) - self.height(root.right) if root else 0
+    def right_rotate(self, z):
+        y, T3 = z.left, z.left.right
+        y.right, z.left = z, T3
+        z.height = 1 + max(self.height(z.left), self.height(z.right))
+        y.height = 1 + max(self.height(y.left), self.height(y.right))
+        return y
+    def left_rotate(self, z):
+        y, T2 = z.right, z.right.left
+        y.left, z.right = z, T2
+        z.height = 1 + max(self.height(z.left), self.height(z.right))
+        y.height = 1 + max(self.height(y.left), self.height(y.right))
+        return y
+    def insert(self, root, key):
+        if not root: return Node(key)
+        root.left = self.insert(root.left, key) if key < root.key else root.left
+        root.right = self.insert(root.right, key) if key > root.key else root.right
+        root.height = 1 + max(self.height(root.left), self.height(root.right))
+        b = self.balance(root)
+        if b > 1 and key < root.left.key: return self.right_rotate(root)
+        if b < -1 and key > root.right.key: return self.left_rotate(root)
+        if b > 1 and key > root.left.key: root.left = self.left_rotate(root.left); return self.right_rotate(root)
+        if b < -1 and key < root.right.key: root.right = self.right_rotate(root.right); return self.left_rotate(root)
+        return root
+    def preorder(self, root):
+        if root: print(root.key, end=" "); self.preorder(root.left); self.preorder(root.right)
+
+# Example Usage
+tree = AVLTree(); root = None
+for key in [30, 20, 40, 10, 25, 50, 35]:
+    root = tree.insert(root, key)
+
+print("Preorder Traversal of Balanced Binary Tree:")
+tree.preorder(root)
